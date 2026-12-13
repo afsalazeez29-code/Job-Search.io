@@ -177,7 +177,8 @@ def render_pdf(path, jobs, meta):
     def markup(text, bold=False):
         default = 'JHBold' if bold else 'JHArial'
         chunks = []; current = default; chars = []
-        for char in value(text) or missing:
+        # A leading BOM from scraped HTML is an encoding marker, not visible content.
+        for char in (value(text) or missing).replace('\ufeff', ''):
             font = 'JHWing' if ord(char) == 0xf0a7 else 'JHWordSymbol' if ord(char) == 0xf0b7 else next(
                 (n for n in [default, 'JHSymbols', 'JHEmoji'] if char.isspace() or ord(char) in glyphs[n]), None)
             if font is None:

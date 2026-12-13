@@ -255,6 +255,15 @@ def test_pdf_unicode_events_full_text_order_and_validation(tmp_path):
     with pytest.raises(ValueError,match='Empty'):render_pdf(tmp_path/'empty.pdf',[],meta)
 
 
+def test_pdf_removes_scraped_bom_from_display_without_mutating_source(tmp_path):
+    job=full_job();job.update(event_type='UPDATED',job_description=DESCRIPTION+'\ufeffAdditional requirements.')
+    meta={'run_id':'bom-test','started_at':now().isoformat(),'run_type':'incremental'}
+    path=tmp_path/'bom.pdf';result=render_pdf(path,[job],meta)
+    text=''.join(page.extract_text() or '' for page in PdfReader(path).pages)
+    assert result['passed'] and '\ufeff' not in text
+    assert '\ufeff' in job['job_description']
+
+
 def test_pdf_failure_recovery_and_no_duplicate_export(tmp_path):
     baseline(tmp_path)
     failed=run(tmp_path,collector=collector,renderer=forbidden)
