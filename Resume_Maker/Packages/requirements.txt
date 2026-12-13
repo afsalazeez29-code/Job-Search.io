@@ -1,0 +1,3 @@
+# PDF integrity validation; generation itself uses Python's standard library.
+pypdf>=5,<7
+PyMuPDF>=1.24,<2

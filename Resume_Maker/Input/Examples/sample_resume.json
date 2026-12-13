@@ -1,0 +1,65 @@
+{
+  "schema_version": "1.0",
+  "batch_name": "Batch3-13-12-2026",
+  "company_name": "Example Frontend",
+  "resume": {
+    "role_headline": "Frontend Developer",
+    "headline_technologies": [
+      "React.js",
+      "Next.js"
+    ],
+    "summary": "Frontend Developer with hands-on project experience building and deploying web applications using React.js, Next.js, JavaScript, and TypeScript. Practical experience with responsive interfaces, REST APIs, authentication, and role-based access control. Familiar with PostgreSQL, MongoDB, Prisma, and Mongoose, with experience deploying applications on AWS EC2 and Vercel. A proactive learner who enjoys solving technical problems, collaborating with teammates, and developing practical software solutions.",
+    "technical_skills": {
+      "languages": [
+        "JavaScript",
+        "TypeScript",
+        "Python"
+      ],
+      "frontend": [
+        "React.js",
+        "Next.js",
+        "HTML",
+        "CSS",
+        "Tailwind CSS",
+        "Vite"
+      ],
+      "backend": [
+        "Node.js",
+        "Express.js",
+        "REST API",
+        "JWT Authentication",
+        "RBAC",
+        "Zod"
+      ],
+      "databases_and_orm": [
+        "PostgreSQL",
+        "Prisma",
+        "MongoDB",
+        "Mongoose"
+      ],
+      "cloud_and_devops": [
+        "AWS EC2",
+        "Vercel",
+        "Cloudinary",
+        "PM2",
+        "Nginx"
+      ],
+      "animation_and_3d": [
+        "Three.js",
+        "Framer Motion"
+      ],
+      "development_tools": [
+        "Git",
+        "npm",
+        "Postman",
+        "Chrome DevTools",
+        "SSH"
+      ]
+    },
+    "project_order": [
+      "recipe_io",
+      "jailmeet_2",
+      "hue_ai"
+    ]
+  }
+}

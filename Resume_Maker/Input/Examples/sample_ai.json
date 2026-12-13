@@ -1,0 +1,65 @@
+{
+  "schema_version": "1.0",
+  "batch_name": "Batch3-13-12-2026",
+  "company_name": "Example AI",
+  "resume": {
+    "role_headline": "Full-Stack Developer",
+    "headline_technologies": [
+      "Next.js",
+      "Node.js"
+    ],
+    "summary": "Full-Stack Developer with hands-on project experience building and deploying web applications using Next.js, React.js, TypeScript, Node.js, and Express.js. Practical experience with REST APIs, authentication, role-based access control, PostgreSQL, MongoDB, and application deployment on AWS EC2 and Vercel. Contributed frontend interfaces to a collaborative AI styling tool. Interested in learning LLM integration, RAG, prompt engineering, embeddings, and vector databases through mentorship and practical projects.",
+    "technical_skills": {
+      "languages": [
+        "JavaScript",
+        "TypeScript",
+        "Python"
+      ],
+      "frontend": [
+        "React.js",
+        "Next.js",
+        "HTML",
+        "CSS",
+        "Tailwind CSS",
+        "Vite"
+      ],
+      "backend": [
+        "Node.js",
+        "Express.js",
+        "REST API",
+        "JWT Authentication",
+        "RBAC",
+        "Zod"
+      ],
+      "databases_and_orm": [
+        "PostgreSQL",
+        "Prisma",
+        "MongoDB",
+        "Mongoose"
+      ],
+      "cloud_and_devops": [
+        "AWS EC2",
+        "Vercel",
+        "Cloudinary",
+        "PM2",
+        "Nginx"
+      ],
+      "animation_and_3d": [
+        "Three.js",
+        "Framer Motion"
+      ],
+      "development_tools": [
+        "Git",
+        "npm",
+        "Postman",
+        "Chrome DevTools",
+        "SSH"
+      ]
+    },
+    "project_order": [
+      "hue_ai",
+      "jailmeet_2",
+      "recipe_io"
+    ]
+  }
+}

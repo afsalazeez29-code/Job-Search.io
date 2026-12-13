@@ -88,6 +88,10 @@ PDF and Excel reports are portal-specific. JSON and CSV include observed and cur
 
 The authoritative database and batch registry are stored under `_Internal/State/`. Do not delete this folder to start a new batch.
 
+## Resume Maker
+
+The independent [Resume Maker](Resume_Maker/README.md) generates company-specific resume PDFs from reviewed JSON using the existing local LaTeX template. It preserves permanent resume content, validates inputs and PDFs, and saves only accepted PDFs in its own batch folders. It does not modify JobHunt's scrapers, classification, batch registry, or lifecycle state. See its README for setup, commands, privacy rules, and verified test results.
+
 ## Private data and GitHub
 
 The dedicated repository is [Job-Search.io](https://github.com/afsalazeez29-code/Job-Search.io). Generated batches, historical reports, JSON/CSV output, SQLite files, logs, raw snapshots, backups, the local virtual environment, local candidate profile, and `Prompts/` are excluded by `.gitignore`. JSON is not globally ignored, so safe JSON examples and test fixtures can be tracked.

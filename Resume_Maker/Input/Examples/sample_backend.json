@@ -1,0 +1,65 @@
+{
+  "schema_version": "1.0",
+  "batch_name": "Batch3-13-12-2026",
+  "company_name": "Example Backend",
+  "resume": {
+    "role_headline": "Backend Developer",
+    "headline_technologies": [
+      "Node.js",
+      "Express.js"
+    ],
+    "summary": "Backend Developer with hands-on project experience building and deploying web applications using Node.js, Express.js, JavaScript, and TypeScript. Practical experience developing REST APIs, integrating databases, implementing JWT authentication and role-based access control, and deploying applications on AWS EC2. Familiar with PostgreSQL, Prisma, MongoDB, and Mongoose, with a focus on reliable backend services and responsive user interfaces. A proactive learner who enjoys solving technical problems through practical projects.",
+    "technical_skills": {
+      "languages": [
+        "JavaScript",
+        "TypeScript",
+        "Python"
+      ],
+      "frontend": [
+        "React.js",
+        "Next.js",
+        "HTML",
+        "CSS",
+        "Tailwind CSS",
+        "Vite"
+      ],
+      "backend": [
+        "Node.js",
+        "Express.js",
+        "REST API",
+        "JWT Authentication",
+        "RBAC",
+        "Zod"
+      ],
+      "databases_and_orm": [
+        "PostgreSQL",
+        "Prisma",
+        "MongoDB",
+        "Mongoose"
+      ],
+      "cloud_and_devops": [
+        "AWS EC2",
+        "Vercel",
+        "Cloudinary",
+        "PM2",
+        "Nginx"
+      ],
+      "animation_and_3d": [
+        "Three.js",
+        "Framer Motion"
+      ],
+      "development_tools": [
+        "Git",
+        "npm",
+        "Postman",
+        "Chrome DevTools",
+        "SSH"
+      ]
+    },
+    "project_order": [
+      "jailmeet_2",
+      "recipe_io",
+      "hue_ai"
+    ]
+  }
+}
