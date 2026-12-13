@@ -46,6 +46,7 @@ class ParsedPage:
     max_page: int | None
     has_next: bool
     warnings: list[str]
+    terminal_empty: bool = False
 
 
 class InfoparkCollector:
@@ -162,6 +163,7 @@ class InfoparkCollector:
         table = soup.select_one("#job-list table")
         records: list[dict[str, str]] = []
         warnings: list[str] = []
+        terminal_empty = False
         if table:
             headers = [cell.get_text(" ", strip=True).casefold() for cell in table.select("thead th")]
             if not all(header in headers for header in EXPECTED_HEADERS):
@@ -201,44 +203,63 @@ class InfoparkCollector:
         else:
             cards = soup.select(".company-area.job-area")
             if not cards:
-                raise ValueError("Expected #job-list table or recognized .company-area.job-area job cards")
-            date_pattern = (r"\d{4}[-/]\d{1,2}[-/]\d{1,2}|\d{1,2}[-/]\d{1,2}[-/]\d{2,4}|"
-                            r"\d{1,2}[-/][A-Za-z]{3,9}[-/]\d{2,4}|\d{1,2}\s+[A-Za-z]{3,9},?\s+\d{4}")
-            for row_index, card in enumerate(cards, start=1):
-                title_node = card.select_one(".comp-name, .job-title, h1, h2, h3, h4, h5")
-                company_node = card.select_one(".job-comp-name")
-                details_node = card.select_one("a.job-apply[href]") or card.select_one("a[href]")
-                if not title_node or not company_node or not details_node:
-                    warnings.append(f"page {page_number}, card {row_index}: missing title, company, or detail link")
-                    continue
-                details_url = cls.canonical_url(details_node.get("href"))
-                text = card.get_text(" ", strip=True)
+                pagination = soup.select_one(".pagination")
+                no_jobs = bool(re.search(r"\bno jobs found\b", soup.get_text(" ", strip=True), re.IGNORECASE))
+                disabled_next = False
+                if pagination:
+                    for anchor in pagination.select("a[href]"):
+                        label = " ".join([*(anchor.get("class") or []), anchor.get("aria-label", ""),
+                                          anchor.get_text(" ", strip=True)]).casefold()
+                        if "next" not in label:
+                            continue
+                        parent = anchor.find_parent("li")
+                        classes = set(anchor.get("class") or []) | (set(parent.get("class") or []) if parent else set())
+                        href = anchor.get("href", "").strip().casefold()
+                        disabled_next = "disabled" in classes or href.startswith("javascript:")
+                        if disabled_next:
+                            break
+                if not (no_jobs and disabled_next):
+                    raise ValueError("Expected #job-list table or recognized .company-area.job-area job cards")
+                terminal_empty = True
+                warnings.append(f"page {page_number}: explicit 'No jobs found' state and disabled Next link verified")
+            if cards:
+                date_pattern = (r"\d{4}[-/]\d{1,2}[-/]\d{1,2}|\d{1,2}[-/]\d{1,2}[-/]\d{2,4}|"
+                                r"\d{1,2}[-/][A-Za-z]{3,9}[-/]\d{2,4}|\d{1,2}\s+[A-Za-z]{3,9},?\s+\d{4}")
+                for row_index, card in enumerate(cards, start=1):
+                    title_node = card.select_one(".comp-name, .job-title, h1, h2, h3, h4, h5")
+                    company_node = card.select_one(".job-comp-name")
+                    details_node = card.select_one("a.job-apply[href]") or card.select_one("a[href]")
+                    if not title_node or not company_node or not details_node:
+                        warnings.append(f"page {page_number}, card {row_index}: missing title, company, or detail link")
+                        continue
+                    details_url = cls.canonical_url(details_node.get("href"))
+                    text = card.get_text(" ", strip=True)
 
-                def labeled_date(label: str) -> str:
-                    match = re.search(rf"\b{label}\s*:\s*({date_pattern})", text, re.IGNORECASE)
-                    return match.group(1) if match else ""
+                    def labeled_date(label: str) -> str:
+                        match = re.search(rf"\b{label}\s*:\s*({date_pattern})", text, re.IGNORECASE)
+                        return match.group(1) if match else ""
 
-                description_node = card.select_one(".job-desc-clamp")
-                record = {
-                    "job_id": cls.job_id_from_url(details_url),
-                    "job_title": title_node.get_text(" ", strip=True),
-                    "company_name": company_node.get_text(" ", strip=True),
-                    "date_posted": labeled_date("Created Date"),
-                    "application_deadline": labeled_date("End Date"),
-                    "job_details_url": details_url,
-                    "source_portal": "Infopark",
-                    "source_page": str(page_number),
-                    "collected_at": collected_at,
-                    "collection_run_id": run_id,
-                    "my_decision": "",
-                    "notes": "",
-                    "validation_issues": "",
-                    "job_description": description_node.get_text(" ", strip=True) if description_node else "",
-                    "external_application_url": "",
-                    "detail_extraction_error": "",
-                }
-                record["validation_issues"] = "; ".join(cls.validate_record(record))
-                records.append(record)
+                    description_node = card.select_one(".job-desc-clamp")
+                    record = {
+                        "job_id": cls.job_id_from_url(details_url),
+                        "job_title": title_node.get_text(" ", strip=True),
+                        "company_name": company_node.get_text(" ", strip=True),
+                        "date_posted": labeled_date("Created Date"),
+                        "application_deadline": labeled_date("End Date"),
+                        "job_details_url": details_url,
+                        "source_portal": "Infopark",
+                        "source_page": str(page_number),
+                        "collected_at": collected_at,
+                        "collection_run_id": run_id,
+                        "my_decision": "",
+                        "notes": "",
+                        "validation_issues": "",
+                        "job_description": description_node.get_text(" ", strip=True) if description_node else "",
+                        "external_application_url": "",
+                        "detail_extraction_error": "",
+                    }
+                    record["validation_issues"] = "; ".join(cls.validate_record(record))
+                    records.append(record)
 
         pagination = soup.select_one(".pagination")
         page_numbers: list[int] = []
@@ -252,8 +273,12 @@ class InfoparkCollector:
                 label = " ".join((node.get("rel", []) if isinstance(node.get("rel"), list) else [node.get("rel", "")]))
                 label += " " + node.get("aria-label", "") + " " + node.get_text(" ", strip=True)
                 if node.name == "a" and ("next" in label.casefold() or node.get("rel") == ["next"]):
-                    has_next = True
-        return ParsedPage(records, max(page_numbers) if page_numbers else None, has_next, warnings)
+                    parent = node.find_parent("li")
+                    classes = set(node.get("class") or []) | (set(parent.get("class") or []) if parent else set())
+                    href = node.get("href", "").strip().casefold()
+                    if "disabled" not in classes and not href.startswith("javascript:"):
+                        has_next = True
+        return ParsedPage(records, max(page_numbers) if page_numbers else None, has_next, warnings, terminal_empty)
 
     @staticmethod
     def validate_record(record: dict[str, str]) -> list[str]:
@@ -315,6 +340,7 @@ class InfoparkCollector:
         all_records: list[dict[str, str]] = []
         warnings: list[str] = []
         unexpected_empty_pages: list[int] = []
+        terminal_probe_page: int | None = None
         try:
             first = self.parse_listing_page(self.get_text(SOURCE_URL), 1, started, run_id)
         except Exception as exc:
@@ -339,7 +365,10 @@ class InfoparkCollector:
                 page_results[page] = parsed
                 all_records.extend(parsed.records)
                 warnings.extend(parsed.warnings)
-                if not parsed.records:
+                if not parsed.records and parsed.terminal_empty and expected_pages is not None and page >= expected_pages:
+                    terminal_probe_page = page
+                    expected_pages = min(expected_pages, page - 1)
+                elif not parsed.records:
                     warnings.append(f"page {page}: listing table had no vacancy rows")
                     unexpected_empty_pages.append(page)
                 if parsed.max_page and (expected_pages is None or parsed.max_page > expected_pages):
@@ -356,14 +385,15 @@ class InfoparkCollector:
         successful_pages = sorted(page_results)
         terminal_page = expected_pages or max(successful_pages, default=0)
         terminal = page_results.get(terminal_page)
-        terminal_verified = bool(terminal and not terminal.has_next)
+        terminal_verified = bool(terminal and not terminal.has_next) or terminal_probe_page is not None
         expected_attempted = expected_pages is not None and all(page in attempted for page in range(1, expected_pages + 1))
         complete = bool(expected_attempted and terminal_verified and not failed_pages and not unexpected_empty_pages
                         and len(attempted) < self.max_pages)
         return {
             "collection_started_at": started, "collection_finished_at": self.timestamp(), "source_url": SOURCE_URL,
             "pagination": {"pages_expected": expected_pages, "terminal_page": terminal_page,
-                           "terminal_page_verified": terminal_verified, "safety_limit": self.max_pages},
+                           "terminal_page_verified": terminal_verified, "terminal_empty_probe_page": terminal_probe_page,
+                           "safety_limit": self.max_pages},
             "pages_attempted": sorted(attempted), "pages_successful": successful_pages,
             "failed_pages": failed_pages, "raw_row_count": len(all_records), "unique_vacancy_count": len(unique),
             "duplicate_count": duplicate_count, "malformed_row_count": sum("malformed row" in x for x in warnings),

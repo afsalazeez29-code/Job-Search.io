@@ -84,6 +84,7 @@ def write_portal(root,portal,folder,batch,summary):
         'duplicates':report.get('duplicates',0)+report.get('collector_duplicates',0),
         'new':report.get('new_jobs',0),'existing':report.get('existing_jobs',0),'updated':report.get('updated_jobs',0),
         'reposted':report.get('reposted_jobs',0),'newly_inactive':report.get('inactive_jobs',0),
+        'legacy_identity_matches':report.get('legacy_identity_matches',0),
         'expired_observed':sum(j['vacancy_status']=='EXPIRED' for j in observed),
         'closed_observed':sum(j['vacancy_status']=='CLOSED' for j in observed),
         'historical_inactive':sum(not j['listed_active'] for j in all_jobs)}

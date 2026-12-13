@@ -10,7 +10,7 @@ import Programs.Classification.jhlc_classifier as classifier
 from Programs.Classification.jhlc_classifier import classify_job, skills, experience, eligible, report_order
 from Programs.Lifecycle.jhlc_categories import ensure_schema, reclassify_all, prepare_initial, export_categories, backup_before_upgrade, retire_stale_prepared
 from Programs.Database.jhlc_storage import Store
-from Programs.Reports.jhlc_pdf import render_pdf, validate
+from Programs.Reports.jhlc_pdf import render_pdf, validate, reference_label
 from Programs.Processing.fresh_jobhunt import now
 from Programs.Tests.test_jhlc import baseline,collector,raw,detail,step,full_job,forbidden
 from Programs.Lifecycle.jhlc import run, migrate
@@ -219,6 +219,20 @@ def test_category_pdf_rejects_mixed_categories_and_retains_long_unicode(tmp_path
     assert result['page_count']>3 and 'Not specified' in ''.join(p.extract_text() for p in PdfReader(path).pages)
     with pytest.raises(ValueError,match='category'):
         validate(path,[dict(j,category='RELATED',match_category='Related')],result['job_start_pages'],meta)
+
+
+def test_category_pdf_shortens_long_url_reference_without_changing_identity(tmp_path):
+    j=classify_job(job('Junior React Developer'))
+    url='https://infopark.in/jobs/example/'+'senior-platform-engineer-'*4
+    key='infopark:url:'+url
+    j.update(key=key,job_id=None,source_park='infopark',official_source_url=url,event_type='NEW')
+    meta={'run_id':'long-ref','started_at':now().isoformat(),'run_type':'incremental',
+          'report_type':'INCREMENTAL','category':'STRONG','source_park':'infopark'}
+    path=tmp_path/'long-reference.pdf';result=render_pdf(path,[j],meta)
+    text='\n'.join(page.extract_text() or '' for page in PdfReader(path).pages)
+    assert key in result['job_start_pages']
+    assert reference_label(key) in text
+    assert key not in text
 
 
 def test_inactive_and_expired_jobs_not_exported_and_uncertainty_preserved():

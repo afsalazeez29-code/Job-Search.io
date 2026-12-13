@@ -144,6 +144,31 @@ def test_same_id_different_parks_and_duplicates(store):
     assert store.db.execute('SELECT COUNT(*) FROM jobs').fetchone()[0]==2
 
 
+def test_infopark_slug_listing_reuses_unique_legacy_numeric_identity(store):
+    step(store,[raw('infopark','123')],portal='infopark')
+    current=raw('infopark','react-developer',job_details_url='https://infopark.in/jobs/example/react-developer')
+    result=step(store,[current],portal='infopark')
+    assert result['legacy_identity_matches']==1
+    assert result['new_jobs']==0 and result['updated_jobs']==1
+    assert store.db.execute('SELECT COUNT(*) FROM jobs').fetchone()[0]==1
+    saved=store.get('infopark:123')
+    payload=json.loads(saved['payload'])
+    assert saved['active']==1 and payload['job_id']=='123'
+    assert payload['observed_source_job_id']=='react-developer'
+
+
+def test_infopark_slug_identity_match_skips_ambiguous_company_title(store):
+    step(store,[raw('infopark','123')],portal='infopark')
+    current=[
+        raw('infopark','react-developer-a',job_details_url='https://infopark.in/jobs/example/react-developer-a'),
+        raw('infopark','react-developer-b',job_details_url='https://infopark.in/jobs/example/react-developer-b'),
+    ]
+    result=step(store,current,portal='infopark')
+    assert result['legacy_identity_matches']==0
+    assert result['new_jobs']==2
+    assert store.db.execute('SELECT COUNT(*) FROM jobs').fetchone()[0]==3
+
+
 def test_conflicting_duplicate_prevents_inactivation(store):
     step(store,[raw()])
     r=step(store,[raw(jid='200'),raw(jid='200',job_title='Different')])

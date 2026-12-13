@@ -1,5 +1,6 @@
 """Automatic opportunity reports, Unicode fallback fonts and independent PDF validation."""
 from Programs.paths import ROOT as PROJECT_ROOT, data_path
+import hashlib
 import re
 from collections import Counter
 from pathlib import Path
@@ -36,6 +37,16 @@ CATEGORY_SECTIONS = [('FULL JOB DESCRIPTION','job_description'),('REQUIRED TECHN
     ('ADDITIONAL REQUIRED SKILLS','missing_required_skills'),('MATCHING EVIDENCE','matching_evidence'),
     ('SUPPORTED PROJECT EVIDENCE','report_project_evidence'),
     ('INFORMATION GAPS','information_gaps')]
+
+
+def reference_label(key):
+    """Keep machine identities intact while fitting long URL fallbacks on the report page."""
+    key = str(key or '')
+    if len(key) <= 64:
+        return key
+    portal = key.split(':', 1)[0] or 'job'
+    kind = 'url' if f'{portal}:url:' in key else 'ref'
+    return f'{portal}:{kind}:{hashlib.sha256(key.encode("utf8")).hexdigest()[:16]}'
 
 
 def presentation(job,meta):
@@ -113,7 +124,7 @@ def validate(path, jobs, starts, meta):
         start = starts[job['key']]
         end = starts[jobs[i+1]['key']]-1 if i+1 < len(jobs) else len(raw)
         chunk = '\n'.join(texts[start-1:end])
-        if 'Reference: ' + job['key'] not in texts[start-1]:
+        if 'Reference: ' + reference_label(job['key']) not in texts[start-1]:
             errors.append('Missing starting reference ' + job['key'])
         if compact(job.get('job_description')) not in compact(chunk):
             errors.append('Description text incomplete: ' + job['key'])
@@ -198,7 +209,7 @@ def render_pdf(path, jobs, meta):
         def afterPage(self):
             if self.current_job:
                 self.canv.setFont('JHArial', 8)
-                self.canv.drawString(42, 25, 'Job reference: ' + self.current_job)
+                self.canv.drawString(42, 25, 'Job reference: ' + reference_label(self.current_job))
 
     def furniture(canvas, doc):
         canvas.setFont('JHArial', 8)
@@ -216,7 +227,8 @@ def render_pdf(path, jobs, meta):
         story.append(PageBreak())
         event_label = f'{job["event_type"]} | {job["category"]}' if meta.get('category') else f'{job["event_type"]} {job["priority_category"].replace("_", "-")} | {job["match_category"]}'
         h = para(event_label, heading); h.job_key = job['key']; story.append(h)
-        story.extend([para(f'JOB #{index} - {job["job_title"]}', heading), para('Reference: '+job['key'], small)])
+        story.extend([para(f'JOB #{index} - {job["job_title"]}', heading),
+                      para('Reference: '+reference_label(job['key']), small)])
         table = Table([[para(label, small), para(job.get(field), small)] for label, field in fields_for(meta)],
                       colWidths=[115, 396], hAlign='LEFT')
         table.setStyle(TableStyle([('VALIGN', (0, 0), (-1, -1), 'TOP'), ('LINEBELOW', (0, 0), (-1, -1), .25, '#DDDDDD'),

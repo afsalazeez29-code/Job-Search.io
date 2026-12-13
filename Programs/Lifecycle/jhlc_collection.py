@@ -1,7 +1,9 @@
 """Adapters around the existing official-source collectors; isolated staging outputs."""
 from Programs.paths import ROOT as PROJECT_ROOT, data_path
 import json
+import re
 import time
+import unicodedata
 from datetime import datetime, timedelta
 
 import requests
@@ -83,6 +85,42 @@ def process_source(store, portal, records, report, run_id, at, fetch, recheck_da
     for key in conflicts:
         report['invalid_records'].append({'error': 'Conflicting duplicate listing', 'key': key})
         unique.pop(key)
+    report['legacy_identity_matches'] = 0
+    if portal == 'infopark' and unique:
+        # Infopark replaced numeric detail IDs with slug URLs. Reuse a historic ID only
+        # when the company/title pair identifies exactly one old numeric record and
+        # exactly one current slug record. Ambiguous pairs keep their source identity.
+        normalize = lambda value: re.sub(r'[^a-z0-9]+', ' ',
+            unicodedata.normalize('NFKC', str(value or '')).casefold()).strip()
+        old_by_pair = {}
+        for row in store.db.execute("SELECT key,job_id,payload FROM jobs WHERE source_park='infopark'"):
+            if not str(row['job_id'] or '').isdigit():
+                continue
+            prior = json.loads(row['payload'])
+            pair = (normalize(prior.get('company_name')), normalize(prior.get('job_title')))
+            if all(pair):
+                old_by_pair.setdefault(pair, []).append((row['key'], row['job_id']))
+        current_by_pair = {}
+        for key, job in unique.items():
+            if str(job.get('job_id') or '').isdigit():
+                continue
+            pair = (normalize(job.get('company_name')), normalize(job.get('job_title')))
+            if all(pair):
+                current_by_pair.setdefault(pair, []).append(key)
+        replacements = {}
+        for pair, current_keys in current_by_pair.items():
+            legacy = old_by_pair.get(pair, [])
+            if len(current_keys) == 1 and len(legacy) == 1:
+                replacements[current_keys[0]] = legacy[0]
+        for current_key, (legacy_key, legacy_id) in replacements.items():
+            job = unique.pop(current_key)
+            job['observed_source_key'] = current_key
+            job['observed_source_job_id'] = job.get('job_id')
+            job['key'] = legacy_key
+            job['job_id'] = legacy_id
+            job['identity_method'] = 'LEGACY_COMPANY_TITLE_MATCH'
+            unique[legacy_key] = job
+        report['legacy_identity_matches'] = len(replacements)
     if report['invalid_records']:
         report['collection_status'] = 'PARTIAL'
     report['unique_listings'] = len(unique)

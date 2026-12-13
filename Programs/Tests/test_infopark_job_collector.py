@@ -81,6 +81,41 @@ def test_parse_current_card_listing_layout_and_slug_identity():
     assert job["validation_issues"] == ""
 
 
+def test_disabled_next_and_explicit_no_jobs_is_terminal_probe():
+    html="""<h1>Job Opportunities</h1><p>No jobs found.</p>
+    <ul class="pagination"><li><a href="?page=1">1</a></li>
+    <li><a href="?page=19">19</a></li>
+    <li class="page-item disabled"><a class="page-link next" href="javascript:void(0);">Next</a></li></ul>"""
+    parsed=InfoparkCollector.parse_listing_page(html,20,"now","run")
+    assert parsed.terminal_empty
+    assert not parsed.records and not parsed.has_next
+    assert parsed.max_page==19
+
+
+def test_collection_uses_explicit_empty_probe_to_verify_terminal_page(monkeypatch,tmp_path):
+    page1=card_listing_html().replace("?page=5","?page=2")
+    page2=(card_listing_html().replace("Frontend Engineer","Backend Engineer")
+           .replace("frontend-engineer","backend-engineer")
+           .replace("?page=5","?page=2")
+           .replace('class="next" href="?page=2"','class="next" href="?page=3"'))
+    terminal="""<h1>Job Opportunities</h1><p>No jobs found.</p>
+    <ul class="pagination"><li><a href="?page=1">1</a></li>
+    <li><a href="?page=2">2</a></li>
+    <li class="page-item disabled"><a class="page-link next" href="javascript:void(0);">Next</a></li></ul>"""
+    pages={"https://infopark.in/companies-job":page1,
+           "https://infopark.in/companies-job?page=2":page2,
+           "https://infopark.in/companies-job?page=3":terminal}
+    collector=InfoparkCollector(tmp_path,delay=0,max_pages=20)
+    monkeypatch.setattr(collector,"get_text",lambda url: pages[url])
+    report=collector.collect_all_pages("run")
+    assert report["complete_collection_success"]
+    assert report["unique_vacancy_count"]==2
+    assert report["pagination"]["pages_expected"]==2
+    assert report["pagination"]["terminal_page_verified"]
+    assert report["pagination"]["terminal_empty_probe_page"]==3
+    assert report["failed_pages"]==[]
+
+
 def test_enrich_current_slug_detail_layout_and_external_apply_url(monkeypatch, tmp_path):
     collector = InfoparkCollector(tmp_path, delay=0)
     detail_html = """<div class="job-description"><h3>Job Summary</h3>

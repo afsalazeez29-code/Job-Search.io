@@ -72,10 +72,13 @@ def extract_detail(html, portal):
         boxes = [h.parent for h in soup.find_all(['h2','h3']) if h.get_text(' ',strip=True) in ('Brief Description','Preferred Skills')]
     else:
         box = soup.select_one('.comp-job-deatiil .deatil-box, .comp-job-detail .detail-box')
+        if not box:
+            box = soup.select_one('.job-description:not(.d-none)')
         boxes = [box] if box else []
     texts=[]; links=[]
     for box in boxes:
         for tag in box.select('script,style'): tag.decompose()
+        for tag in box.select('.contact, .contact-info'): tag.decompose()
         texts.append(box.get_text('\n',strip=True))
         links.extend(a.get('href') for a in box.select('a[href]') if re.search(r'apply|application', a.get_text(' ',strip=True),re.I))
     description='\n'.join(texts)

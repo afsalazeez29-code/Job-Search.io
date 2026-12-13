@@ -20,6 +20,22 @@ def test_description_excludes_navigation():
  assert 'React' not in detail['full_job_description']
  assert extract_detail('<body>No job</body>','infopark')['description_status']=='DESCRIPTION_NOT_AVAILABLE'
 
+
+def test_infopark_current_detail_layout_extracts_visible_description():
+ html='''<div class="job-description"><h3>Job Summary :</h3>
+ <p>Build and support web applications for customers. Work with the engineering team,
+ write reliable code, review changes, and maintain clear technical documentation.</p>
+ <div class="contact">Contact information is separate from the vacancy description.</div>
+ <a href="https://jobs.example.org/apply">Apply Now</a></div>
+ <div class="job-description d-none">Hidden duplicate text.</div>'''
+ detail=extract_detail(html,'infopark')
+ assert detail['description_status']=='FULL_DESCRIPTION_RETRIEVED'
+ assert 'Build and support web applications' in detail['full_job_description']
+ assert 'Contact information is separate' not in detail['full_job_description']
+ assert 'Hidden duplicate' not in detail['full_job_description']
+ assert detail['official_application_url']=='https://jobs.example.org/apply'
+
+
 def test_reset_integrity_and_preservation(tmp_path):
  root=tmp_path/'project';folder=data_path(root, 'technopark');folder.mkdir(parents=True)
  (folder/'jobs.json').write_text('[1]');(root/'.env').write_text('KEEP');(root/'script.py').write_text('KEEP')
