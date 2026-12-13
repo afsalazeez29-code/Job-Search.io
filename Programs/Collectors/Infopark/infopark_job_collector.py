@@ -160,46 +160,85 @@ class InfoparkCollector:
                            run_id: str) -> ParsedPage:
         soup = BeautifulSoup(html, "html.parser")
         table = soup.select_one("#job-list table")
-        if not table:
-            raise ValueError("Expected #job-list table was not found")
-        headers = [cell.get_text(" ", strip=True).casefold() for cell in table.select("thead th")]
-        if not all(header in headers for header in EXPECTED_HEADERS):
-            raise ValueError(f"Unexpected listing headers: {headers}")
-        indices = {header: headers.index(header) for header in EXPECTED_HEADERS}
         records: list[dict[str, str]] = []
         warnings: list[str] = []
-        for row_index, row in enumerate(table.select("tbody tr"), start=1):
-            cells = row.select("td")
-            if not cells or not any(cell.get_text(" ", strip=True) for cell in cells):
-                warnings.append(f"page {page_number}, row {row_index}: empty row")
-                continue
-            if len(cells) <= max(indices.values()):
-                warnings.append(f"page {page_number}, row {row_index}: malformed row with {len(cells)} cells")
-                continue
-            details_link = next((a.get("href") for a in row.select("a[href]")
-                                 if "detail" in a.get("href", "").casefold()), None)
-            details_url = cls.canonical_url(details_link)
-            record = {
-                "job_id": cls.job_id_from_url(details_url),
-                "job_title": cells[indices["job title"]].get_text(" ", strip=True),
-                "company_name": cells[indices["company name"]].get_text(" ", strip=True),
-                "date_posted": cells[indices["date of posting"]].get_text(" ", strip=True),
-                "application_deadline": cells[indices["last date to apply"]].get_text(" ", strip=True),
-                "job_details_url": details_url,
-                "source_portal": "Infopark",
-                "source_page": str(page_number),
-                "collected_at": collected_at,
-                "collection_run_id": run_id,
-                "my_decision": "",
-                "notes": "",
-                "validation_issues": "",
-                "job_description": "",
-                "external_application_url": "",
-                "detail_extraction_error": "",
-            }
-            issues = cls.validate_record(record)
-            record["validation_issues"] = "; ".join(issues)
-            records.append(record)
+        if table:
+            headers = [cell.get_text(" ", strip=True).casefold() for cell in table.select("thead th")]
+            if not all(header in headers for header in EXPECTED_HEADERS):
+                raise ValueError(f"Unexpected listing headers: {headers}")
+            indices = {header: headers.index(header) for header in EXPECTED_HEADERS}
+            for row_index, row in enumerate(table.select("tbody tr"), start=1):
+                cells = row.select("td")
+                if not cells or not any(cell.get_text(" ", strip=True) for cell in cells):
+                    warnings.append(f"page {page_number}, row {row_index}: empty row")
+                    continue
+                if len(cells) <= max(indices.values()):
+                    warnings.append(f"page {page_number}, row {row_index}: malformed row with {len(cells)} cells")
+                    continue
+                details_link = next((a.get("href") for a in row.select("a[href]")
+                                     if "detail" in a.get("href", "").casefold()), None)
+                details_url = cls.canonical_url(details_link)
+                record = {
+                    "job_id": cls.job_id_from_url(details_url),
+                    "job_title": cells[indices["job title"]].get_text(" ", strip=True),
+                    "company_name": cells[indices["company name"]].get_text(" ", strip=True),
+                    "date_posted": cells[indices["date of posting"]].get_text(" ", strip=True),
+                    "application_deadline": cells[indices["last date to apply"]].get_text(" ", strip=True),
+                    "job_details_url": details_url,
+                    "source_portal": "Infopark",
+                    "source_page": str(page_number),
+                    "collected_at": collected_at,
+                    "collection_run_id": run_id,
+                    "my_decision": "",
+                    "notes": "",
+                    "validation_issues": "",
+                    "job_description": "",
+                    "external_application_url": "",
+                    "detail_extraction_error": "",
+                }
+                record["validation_issues"] = "; ".join(cls.validate_record(record))
+                records.append(record)
+        else:
+            cards = soup.select(".company-area.job-area")
+            if not cards:
+                raise ValueError("Expected #job-list table or recognized .company-area.job-area job cards")
+            date_pattern = (r"\d{4}[-/]\d{1,2}[-/]\d{1,2}|\d{1,2}[-/]\d{1,2}[-/]\d{2,4}|"
+                            r"\d{1,2}[-/][A-Za-z]{3,9}[-/]\d{2,4}|\d{1,2}\s+[A-Za-z]{3,9},?\s+\d{4}")
+            for row_index, card in enumerate(cards, start=1):
+                title_node = card.select_one(".comp-name, .job-title, h1, h2, h3, h4, h5")
+                company_node = card.select_one(".job-comp-name")
+                details_node = card.select_one("a.job-apply[href]") or card.select_one("a[href]")
+                if not title_node or not company_node or not details_node:
+                    warnings.append(f"page {page_number}, card {row_index}: missing title, company, or detail link")
+                    continue
+                details_url = cls.canonical_url(details_node.get("href"))
+                text = card.get_text(" ", strip=True)
+
+                def labeled_date(label: str) -> str:
+                    match = re.search(rf"\b{label}\s*:\s*({date_pattern})", text, re.IGNORECASE)
+                    return match.group(1) if match else ""
+
+                description_node = card.select_one(".job-desc-clamp")
+                record = {
+                    "job_id": cls.job_id_from_url(details_url),
+                    "job_title": title_node.get_text(" ", strip=True),
+                    "company_name": company_node.get_text(" ", strip=True),
+                    "date_posted": labeled_date("Created Date"),
+                    "application_deadline": labeled_date("End Date"),
+                    "job_details_url": details_url,
+                    "source_portal": "Infopark",
+                    "source_page": str(page_number),
+                    "collected_at": collected_at,
+                    "collection_run_id": run_id,
+                    "my_decision": "",
+                    "notes": "",
+                    "validation_issues": "",
+                    "job_description": description_node.get_text(" ", strip=True) if description_node else "",
+                    "external_application_url": "",
+                    "detail_extraction_error": "",
+                }
+                record["validation_issues"] = "; ".join(cls.validate_record(record))
+                records.append(record)
 
         pagination = soup.select_one(".pagination")
         page_numbers: list[int] = []
@@ -221,8 +260,11 @@ class InfoparkCollector:
         issues = [f"missing {field}" for field in REQUIRED_FIELDS if not record.get(field, "").strip()]
         url = record.get("job_details_url", "")
         parts = urlsplit(url) if url else None
+        detail_path = parts.path if parts else ""
+        official_detail = detail_path.startswith("/company-jobs/details/") or bool(
+            re.fullmatch(r"/jobs/[^/]+/[^/]+/?", detail_path))
         if url and (not parts or parts.hostname not in {SOURCE_HOST, f"www.{SOURCE_HOST}"}
-                    or not parts.path.startswith("/company-jobs/details/")):
+                    or not official_detail):
             issues.append("detail URL is not an expected official Infopark vacancy URL")
         return issues
 
@@ -350,6 +392,8 @@ class InfoparkCollector:
             try:
                 soup = BeautifulSoup(self.get_text(url), "html.parser")
                 box = soup.select_one(".comp-job-deatiil .deatil-box, .comp-job-detail .detail-box")
+                if not box:
+                    box = soup.select_one(".job-description:not(.d-none)")
                 if not box:
                     raise ValueError("expected detail content container was not found")
                 contact = box.select_one(".contact")

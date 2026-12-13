@@ -23,6 +23,19 @@ def valid_row(url: str = "/company-jobs/details/12/987") -> str:
     <td>31 Jan 2026</td><td><a href='{url}'>Details</a></td></tr>"""
 
 
+def card_listing_html() -> str:
+    return """<div class="company-area job-area">
+      <div class="job-dtl"><p class="comp-name">Frontend Engineer</p>
+      <p class="job-comp-name">Example Ltd.</p></div>
+      <div class="job-des"><span>Created Date: 13-Dec-2026</span>
+      <span>End Date: 14-Dec-2026</span></div>
+      <p class="job-desc-clamp">Build accessible web features.</p>
+      <a class="job-apply" href="/jobs/example/frontend-engineer">Apply Now</a>
+    </div>
+    <ul class="pagination"><li><a href="?page=1">1</a></li>
+    <li><a href="?page=5">5</a></li><li><a class="next" href="?page=2">Next</a></li></ul>"""
+
+
 def record(url: str, **changes: str) -> dict[str, str]:
     value = {field: "" for field in FIELDS}
     value.update({"job_id": InfoparkCollector.job_id_from_url(url), "job_title": "Data Engineer",
@@ -51,6 +64,40 @@ def test_parse_listing_finds_pagination_and_normalizes_relative_link():
     assert parsed.max_page == 8
     assert parsed.has_next
     assert parsed.records[0]["job_details_url"] == "https://infopark.in/company-jobs/details/12/987"
+
+
+def test_parse_current_card_listing_layout_and_slug_identity():
+    parsed = InfoparkCollector.parse_listing_page(card_listing_html(), 1, "now", "run")
+    assert parsed.max_page == 5
+    assert parsed.has_next
+    assert len(parsed.records) == 1
+    job = parsed.records[0]
+    assert job["job_title"] == "Frontend Engineer"
+    assert job["company_name"] == "Example Ltd."
+    assert job["date_posted"] == "13-Dec-2026"
+    assert job["application_deadline"] == "14-Dec-2026"
+    assert job["job_details_url"] == "https://infopark.in/jobs/example/frontend-engineer"
+    assert job["job_id"] == ""
+    assert job["validation_issues"] == ""
+
+
+def test_enrich_current_slug_detail_layout_and_external_apply_url(monkeypatch, tmp_path):
+    collector = InfoparkCollector(tmp_path, delay=0)
+    detail_html = """<div class="job-description"><h3>Job Summary</h3>
+      <p>Full public role description.</p><ul><li>Python experience</li></ul>
+      <div class="contact">Contact details omitted from job text.</div>
+      <a href="https://example.org/apply">Apply</a></div>
+      <div class="job-description d-none">Hidden repeated description.</div>"""
+    monkeypatch.setattr(collector, "get_text", lambda _: detail_html)
+    job = record("https://infopark.in/jobs/example/frontend-engineer")
+    warnings = []
+    collector.enrich_records([job], warnings)
+    assert "Full public role description." in job["job_description"]
+    assert "Contact details omitted" not in job["job_description"]
+    assert "Hidden repeated" not in job["job_description"]
+    assert job["external_application_url"] == "https://example.org/apply"
+    assert not job["detail_extraction_error"]
+    assert not warnings
 
 
 def test_empty_and_malformed_rows_are_reported():

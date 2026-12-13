@@ -100,7 +100,6 @@ Run the full offline suite with:
 .\Packages\.venv\Scripts\python.exe -B -m pytest -q -p no:cacheprovider
 ```
 
-The final offline run on **13 December 2026** passed **185 tests** after the restructuring-path and local-profile test corrections. The checks use saved fixtures and do not establish that a live portal is complete or that a listed vacancy remains open.
+The final offline run on **13 December 2026** passed **187 tests**, including the Infopark card-layout parser and detail extraction. The checks use saved fixtures and do not establish that a live portal is complete or that a listed vacancy remains open.
 
-The latest stored lifecycle scan before this continuation was dated 24 November 2026 and marked `PARTIAL`; it is historical, not a current vacancy report. A fresh live batch and its output validation are still pending. Portal markup, network availability, detail-page access, and installed Windows fonts can affect collection or report generation. Always check the new batch summaries for coverage and warnings before relying on the reports.
-
+The first live run, `Batch1-13-12-2026`, finished `PARTIAL`. Technopark completed both discovery sources with 315 unique listings (240 new, 75 existing); all three generated category PDFs passed validation. Infopark returned a redesigned card listing that the original parser did not recognize, so that portal was marked `FAILED` and its output was labeled `Last-Known`. The scraper now supports the observed card layout; a second combined batch is pending to verify it live. Portal markup, network availability, detail-page access, and installed Windows fonts can affect collection or report generation. Always check each batch summary for coverage and warnings before relying on the reports.
