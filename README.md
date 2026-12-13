@@ -54,10 +54,12 @@ Optional collection settings:
 
 `--delay` sets the minimum request pacing in seconds; `--recheck-days` controls when older job details are refreshed. The first run can take longer while it collects and records the baseline. A new clone has no historical jobs or private candidate profile. It uses the safe example profile until a local `Packages/candidate_profile.json` is supplied. That local file is ignored by Git and should remain private.
 
+`pypdf` is pinned to 7.1.1 so PDF text extraction stays compatible with the embedded Unicode font maps used by report validation.
+
 ## Collection and lifecycle
 
 - **Technopark** reconciles the public [job-search page](https://technopark.in/job-search), its paginated listing API, and the separate [job-crawl page](https://technopark.in/job-crawl). Records are matched by official job identity, with source coverage and conflicts reported.
-- **Infopark** collects the paginated [companies-job listing](https://infopark.in/companies-job) and checks job detail pages independently.
+- **Infopark** collects the paginated [companies-job listing](https://infopark.in/companies-job) and checks job detail pages independently. The current card layout uses slug URLs; a unique company-and-title match can reconnect it to a saved numeric ID, while ambiguous matches keep their separate identities.
 - A failure at one portal does not prevent the other portal from being attempted. Incomplete scans do not mark missing records inactive.
 - The existing categories remain `STRONG`, `POTENTIAL`, `RELATED`, and `EXCLUDED`. Lifecycle events remain `NEW`, `EXISTING`, `UPDATED`, `REPOSTED`, and `INACTIVE`.
 - Expiry, closure, listing activity, and detail verification are tracked separately. A job with uncertain availability is labeled for verification rather than presented as confirmed open.
@@ -100,6 +102,6 @@ Run the full offline suite with:
 .\Packages\.venv\Scripts\python.exe -B -m pytest -q -p no:cacheprovider
 ```
 
-The final offline run on **13 December 2026** passed **187 tests**, including the Infopark card-layout parser and detail extraction. The checks use saved fixtures and do not establish that a live portal is complete or that a listed vacancy remains open.
+The final offline run on **13 December 2026** passed **194 tests**, including current Infopark cards, terminal-page detection, detail extraction, legacy identity reconciliation, and PDF handling. The checks use saved fixtures and do not establish that a future live portal is complete or that a listed vacancy remains open.
 
-The first live run, `Batch1-13-12-2026`, finished `PARTIAL`. Technopark completed both discovery sources with 315 unique listings (240 new, 75 existing); all three generated category PDFs passed validation. Infopark returned a redesigned card listing that the original parser did not recognize, so that portal was marked `FAILED` and its output was labeled `Last-Known`. The scraper now supports the observed card layout; a second combined batch is pending to verify it live. Portal markup, network availability, detail-page access, and installed Windows fonts can affect collection or report generation. Always check each batch summary for coverage and warnings before relying on the reports.
+Live validation on **13 December 2026** preserved three combined batches. `Batch1-13-12-2026` and `Batch2-13-12-2026` remain `PARTIAL`: the first Infopark scan could not parse the redesigned page, and the second could not fetch details or publish its category PDFs. `Batch3-13-12-2026` completed both portals. Technopark returned 315 current listings with no changes and no new PDF. Infopark returned 385 listings; 222 unambiguous company-and-title matches reused saved numeric identities, and ambiguous matches remained separate. Infopark produced validated PDFs for 1 STRONG, 85 POTENTIAL, and 68 RELATED jobs. The POTENTIAL PDF was recovered from its saved manifest after removing a scraped byte-order mark from display text. Its 314 pages, the 247-page RELATED PDF, and the 4-page STRONG PDF all passed independent validation. The local batch summaries contain detailed coverage, counts, and document paths. Portal markup, network availability, detail-page access, and installed Windows fonts can affect later collection or report generation; check each batch summary before relying on its reports.
