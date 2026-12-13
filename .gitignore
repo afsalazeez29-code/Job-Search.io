@@ -1,0 +1,55 @@
+# Local runtimes, bytecode, and test caches
+.venv/
+**/.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Private candidate information and credentials
+Packages/candidate_profile.json
+**/candidate_profile.local.json
+*.env
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Local prompts and progress can contain personalized instructions or workstation paths
+/Prompts/
+Programs/Documentation/History/
+
+# Generated portal output, runtime state, reports, and historical artifacts
+/Techno-Park/**
+/Info-Park/**
+/_Internal/
+/data/
+**/Previous-Batches/
+**/_Internal/
+**/Logs/
+**/Raw/
+**/raw/
+**/backups/
+**/Backups/
+
+# Database files and SQLite transaction files
+*.sqlite
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
+*.db
+*.db-wal
+*.db-shm
+
+# Runtime logs, snapshots, temporary exports, and editor files
+*.log
+*.pending.*
+*.tmp
+*.bak
+*.swp
+.DS_Store
+Thumbs.db

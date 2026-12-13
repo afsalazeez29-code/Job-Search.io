@@ -1,0 +1,310 @@
+{
+  "legacy_profile_version": "example-web-developer-v1",
+  "profile_version": "example-web-developer-v1",
+  "skill_aliases": {
+    "JavaScript": [
+      "javascript",
+      "js"
+    ],
+    "TypeScript": [
+      "typescript",
+      "ts"
+    ],
+    "React": [
+      "react",
+      "react.js",
+      "reactjs"
+    ],
+    "Next.js": [
+      "next.js",
+      "nextjs"
+    ],
+    "Astro": [
+      "astro"
+    ],
+    "Svelte": [
+      "svelte",
+      "svelte 5"
+    ],
+    "Vite": [
+      "vite"
+    ],
+    "React Router": [
+      "react router"
+    ],
+    "SCSS": [
+      "scss",
+      "sass"
+    ],
+    "Tailwind CSS": [
+      "tailwind",
+      "tailwind css"
+    ],
+    "Figma": [
+      "figma"
+    ],
+    "Node.js": [
+      "node.js",
+      "nodejs",
+      "node"
+    ],
+    "Express.js": [
+      "express",
+      "express.js"
+    ],
+    "REST API": [
+      "rest api",
+      "restful"
+    ],
+    "JWT": [
+      "jwt",
+      "json web token"
+    ],
+    "RBAC": [
+      "rbac",
+      "role-based access"
+    ],
+    "Zod": [
+      "zod"
+    ],
+    "MongoDB": [
+      "mongodb",
+      "mongo"
+    ],
+    "Mongoose": [
+      "mongoose"
+    ],
+    "PostgreSQL": [
+      "postgresql",
+      "postgres"
+    ],
+    "Prisma": [
+      "prisma"
+    ],
+    "SQL": [
+      "sql"
+    ],
+    "AWS EC2": [
+      "aws ec2",
+      "ec2"
+    ],
+    "Vercel": [
+      "vercel"
+    ],
+    "Cloudinary": [
+      "cloudinary"
+    ],
+    "Cloudflare Pages": [
+      "cloudflare pages"
+    ],
+    "Ubuntu Linux": [
+      "ubuntu",
+      "linux"
+    ],
+    "PM2": [
+      "pm2"
+    ],
+    "Nginx": [
+      "nginx"
+    ],
+    "Python": [
+      "python"
+    ],
+    "Git": [
+      "git"
+    ],
+    "Postman": [
+      "postman"
+    ],
+    "Three.js": [
+      "three.js",
+      "threejs"
+    ],
+    "Framer Motion": [
+      "framer motion"
+    ],
+    "GSAP": [
+      "gsap"
+    ]
+  },
+  "project_evidence": {
+    "frontend": "",
+    "fullstack": "",
+    "backend": "",
+    "deployment": ""
+  },
+  "resume_skills": {
+    "JavaScript": [
+      "javascript",
+      "js"
+    ],
+    "TypeScript": [
+      "typescript",
+      "ts"
+    ],
+    "React": [
+      "react",
+      "react.js",
+      "reactjs",
+      "react js"
+    ],
+    "Next.js": [
+      "next.js",
+      "nextjs",
+      "next js"
+    ],
+    "Astro": [
+      "astro"
+    ],
+    "Svelte": [
+      "svelte",
+      "svelte 5"
+    ],
+    "Vite": [
+      "vite"
+    ],
+    "React Router": [
+      "react router"
+    ],
+    "SCSS": [
+      "scss",
+      "sass"
+    ],
+    "Tailwind CSS": [
+      "tailwind",
+      "tailwind css"
+    ],
+    "Figma": [
+      "figma"
+    ],
+    "Node.js": [
+      "node.js",
+      "nodejs",
+      "node",
+      "node js"
+    ],
+    "Express.js": [
+      "express",
+      "express.js"
+    ],
+    "REST API": [
+      "rest api",
+      "rest apis",
+      "restful",
+      "rest-api"
+    ],
+    "JWT": [
+      "jwt",
+      "json web token"
+    ],
+    "RBAC": [
+      "rbac",
+      "role-based access"
+    ],
+    "Zod": [
+      "zod"
+    ],
+    "MongoDB": [
+      "mongodb",
+      "mongo"
+    ],
+    "Mongoose": [
+      "mongoose"
+    ],
+    "PostgreSQL": [
+      "postgresql",
+      "postgres"
+    ],
+    "Prisma": [
+      "prisma"
+    ],
+    "SQL": [
+      "sql"
+    ],
+    "AWS EC2": [
+      "aws ec2",
+      "ec2"
+    ],
+    "Vercel": [
+      "vercel"
+    ],
+    "Cloudinary": [
+      "cloudinary"
+    ],
+    "Cloudflare Pages": [
+      "cloudflare pages"
+    ],
+    "Ubuntu Linux": [
+      "ubuntu",
+      "linux"
+    ],
+    "PM2": [
+      "pm2"
+    ],
+    "Nginx": [
+      "nginx"
+    ],
+    "Python": [
+      "python"
+    ],
+    "Git": [
+      "git"
+    ],
+    "Postman": [
+      "postman"
+    ],
+    "Three.js": [
+      "three.js",
+      "threejs"
+    ],
+    "Framer Motion": [
+      "framer motion"
+    ],
+    "GSAP": [
+      "gsap"
+    ],
+    "HTML": [
+      "html",
+      "html5"
+    ],
+    "CSS": [
+      "css",
+      "css3"
+    ],
+    "Middleware": [
+      "middleware"
+    ],
+    "Lenis": [
+      "lenis"
+    ],
+    "GSAP ScrollTrigger": [
+      "gsap scrolltrigger",
+      "scrolltrigger"
+    ],
+    "npm": [
+      "npm"
+    ],
+    "Claude Code": [
+      "claude code"
+    ],
+    "Cursor": [
+      "cursor"
+    ],
+    "Antigravity": [
+      "antigravity"
+    ],
+    "Chrome DevTools": [
+      "chrome devtools"
+    ],
+    "SSH": [
+      "ssh"
+    ],
+    "Neon": [
+      "neon"
+    ],
+    "JSX": [
+      "jsx"
+    ]
+  },
+  "projects": {}
+}
